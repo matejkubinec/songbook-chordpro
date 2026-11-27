@@ -1,9 +1,13 @@
-import { GridToken, Section } from '../types';
+import { GridCell, Section } from '../types';
 
 const getUsedChords = (sections: Section[]): string[] => {
   const chords = sections.flatMap((section) => {
     if (section.type === 'grid') {
-      return section.rows.flatMap((row) => row.tokens.flatMap(getGridChords));
+      return section.rows.flatMap((row) =>
+        row.measures.flatMap((measure) =>
+          measure.cells.flatMap(getGridCellChords)
+        )
+      );
     }
 
     return section.lines.flatMap((line) =>
@@ -14,13 +18,15 @@ const getUsedChords = (sections: Section[]): string[] => {
   return distinct.sort();
 };
 
-const getGridChords = (token: GridToken): string[] => {
-  if (token.type === 'chord') {
-    return [token.chord];
+const getGridCellChords = (cell: GridCell): string[] => {
+  if (cell.type === 'chord') {
+    return [cell.chord];
   }
 
-  if (token.type === 'chords') {
-    return token.chords;
+  if (cell.type === 'chords') {
+    return cell.chords.filter(
+      (chord) => chord !== '.' && chord !== '/' && !chord.startsWith('*')
+    );
   }
 
   return [];

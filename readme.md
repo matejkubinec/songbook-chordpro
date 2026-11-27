@@ -34,14 +34,14 @@ const song = parseSong(content);
 
 ### Grid sections
 
-ChordPro grid environments are parsed as `grid` sections with tokenized rows:
+ChordPro grid environments (`{start_of_grid}` / `{sog}` … `{end_of_grid}` / `{eog}`) are parsed as structured `grid` sections with optional `label`, `shape`, row margins, comments, and `measures` containing `startBar`, `cells`, and `endBar`:
 
 ```ts
 import parseSong from 'songbook-chordpro';
 
 const song = parseSong(`
-{start_of_grid: Intro}
-| C . . . | G . . . |
+{start_of_grid shape="1+4x4+1" label="Intro"}
+A |: Am . . . | C~G . / . :| 2x
 {end_of_grid}
 `.trim());
 
@@ -49,22 +49,37 @@ const grid = song.sections[0];
 
 if (grid.type === 'grid') {
   console.log(grid.label);
-  // Intro
+  // 'Intro'
 
-  console.log(grid.rows[0].tokens);
-  // [
-  //   { type: 'bar', symbol: '|' },
-  //   { type: 'chord', chord: 'C' },
-  //   { type: 'space', symbol: '.' },
-  //   { type: 'space', symbol: '.' },
-  //   { type: 'space', symbol: '.' },
-  //   { type: 'bar', symbol: '|' },
-  //   { type: 'chord', chord: 'G' },
-  //   { type: 'space', symbol: '.' },
-  //   { type: 'space', symbol: '.' },
-  //   { type: 'space', symbol: '.' },
-  //   { type: 'bar', symbol: '|' },
-  // ]
+  console.log(grid.shape);
+  // { cells: 16, bars: 4, beats: 4, leftMargin: 1, rightMargin: 1, raw: '1+4x4+1' }
+
+  console.log(grid.rows[0]);
+  // {
+  //   leftMargin: 'A',
+  //   rightMargin: '2x',
+  //   measures: [
+  //     {
+  //       startBar: { symbol: '|:' },
+  //       cells: [
+  //         { type: 'chord', chord: 'Am' },
+  //         { type: 'space', symbol: '.' },
+  //         { type: 'space', symbol: '.' },
+  //         { type: 'space', symbol: '.' },
+  //       ],
+  //     },
+  //     {
+  //       startBar: { symbol: '|' },
+  //       cells: [
+  //         { type: 'chords', chords: ['C', 'G'] },
+  //         { type: 'space', symbol: '.' },
+  //         { type: 'slash', symbol: '/' },
+  //         { type: 'space', symbol: '.' },
+  //       ],
+  //       endBar: { symbol: ':|' },
+  //     },
+  //   ],
+  // }
 }
 ```
 

@@ -1,0 +1,67 @@
+.grid-section {
+  margin: 1rem 0;
+}
+
+.grid-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.grid-shape {
+  font-size: 0.75rem;
+  font-weight: normal;
+  opacity: 0.7;
+}
+
+.grid-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-family: monospace;
+}
+
+.grid-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.grid-measure {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.grid-bar {
+  font-weight: bold;
+  opacity: 0.7;
+}
+
+.grid-chord {
+  margin: 0;
+}
+
+.grid-chords {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.grid-symbol {
+  opacity: 0.6;
+}
+
+.grid-annotation,
+.grid-comment {
+  font-style: italic;
+  opacity: 0.8;
+}
+
+.grid-margin {
+  font-family: sans-serif;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}

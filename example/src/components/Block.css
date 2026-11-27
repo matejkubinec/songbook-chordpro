@@ -4,9 +4,3 @@
   align-items: flex-start;
   justify-content: flex-end;
 }
-
-.chord {
-  background-color: #eee;
-  padding: 0 4px;
-  margin: 0 -4px;
-}

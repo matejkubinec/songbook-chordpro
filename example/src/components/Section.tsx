@@ -1,13 +1,17 @@
 import { FC } from 'react';
-import { Section } from '../../../src';
-import LineBlock from './Block';
+import type { Section as SectionType } from '../../../src';
+import GridSection from './GridSection';
 import SectionLine from './Line';
 
 interface Props {
-  section: Section;
+  section: SectionType;
 }
 
 const Section: FC<Props> = ({ section }) => {
+  if (section.type === 'grid') {
+    return <GridSection section={section} />;
+  }
+
   return (
     <div>
       <h5>{section.title}</h5>

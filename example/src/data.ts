@@ -45,6 +45,20 @@ export const AMAZING_GRACE_INLINE_LYRICS = [
   '{end_of_verse}',
 ].join('\n');
 
+export const AUTUMN_LEAVES_GRID = [
+  '{title: Autumn Leaves}',
+  '{artist: Joseph Kosma}',
+  '',
+  '{start_of_grid shape="1+4x4+1" label="Chorus"}',
+  'A     |: Cm7 . . . | F7 . . . | Bbmaj7 . . . | Ebmaj7 . . . |',
+  '      |  Am7b5 . . . | D7 . . . |1 Gm . . . | % . . . :|',
+  '      |2> Gm . . . | % . . . ||',
+  '{comment: Bridge}',
+  'B     |  Am7b5 . . . | D7 . . . | Gm . . . | % . . . |',
+  '      |  Cm7 . . . | F7 . . . | Bbmaj7 . . . | Ebmaj7 . . . ||. 2x',
+  '{end_of_grid}',
+].join('\n');
+
 export default [
   {
     name: 'Amazing Grace - Over',
@@ -53,5 +67,9 @@ export default [
   {
     name: 'Amazing Grace - Inline',
     raw: AMAZING_GRACE_INLINE_LYRICS,
+  },
+  {
+    name: 'Autumn Leaves - Grid',
+    raw: AUTUMN_LEAVES_GRID,
   },
 ];

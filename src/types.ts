@@ -24,21 +24,57 @@ export type Line = {
   type: LineType;
 };
 
-export type GridToken =
-  | { type: 'bar'; symbol: string; volta?: string; align?: boolean }
+export type GridBarSymbol =
+  | '|'
+  | '||'
+  | '|.'
+  | '||.'
+  | '|:'
+  | ':|'
+  | ':|:'
+  | '{'
+  | '}';
+
+export type GridBar = {
+  symbol: GridBarSymbol;
+  volta?: string;
+  align?: boolean;
+};
+
+export type GridCell =
   | { type: 'chord'; chord: string }
   | { type: 'chords'; chords: string[] }
   | { type: 'space'; symbol: '.' }
   | { type: 'slash'; symbol: '/' }
   | { type: 'repeat1'; symbol: '%' }
-  | { type: 'repeat2'; symbol: '%%' };
+  | { type: 'repeat2'; symbol: '%%' }
+  | { type: 'annotation'; text: string };
+
+export type GridMeasure = {
+  startBar?: GridBar;
+  cells: GridCell[];
+  endBar?: GridBar;
+};
 
 export type GridRow = {
-  tokens: GridToken[];
+  measures: GridMeasure[];
+  leftMargin?: string;
+  rightMargin?: string;
+  comment?: string;
+};
+
+export type GridShape = {
+  cells: number;
+  bars?: number;
+  beats?: number;
+  leftMargin?: number;
+  rightMargin?: number;
+  raw: string;
 };
 
 export type GridSection = {
   label?: string;
+  shape?: GridShape;
   rows: GridRow[];
 };
 

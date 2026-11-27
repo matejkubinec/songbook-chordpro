@@ -1,6 +1,7 @@
 import { FC } from 'react';
 import { Block } from '../../../src';
 import './Block.css';
+import Chord from './Chord';
 
 interface Props {
   block: Block;
@@ -9,7 +10,7 @@ interface Props {
 const LineBlock: FC<Props> = ({ block }) => {
   return (
     <div className="block">
-      <div className="chord">{block.chord}</div>
+      <Chord chord={block.chord} />
       <div className="lyric">{block.lyric || ' '}</div>
     </div>
   );

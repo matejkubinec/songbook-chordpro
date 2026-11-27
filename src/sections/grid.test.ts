@@ -12,7 +12,7 @@ const getGrid = (content: string) => {
 };
 
 describe('Grid sections:', () => {
-  it('parses simple grid with ignored shape', () => {
+  it('parses simple grid with legacy shape', () => {
     const grid = getGrid(`
 {start_of_grid 4x4}
 | C | G | B | F |
@@ -21,21 +21,35 @@ describe('Grid sections:', () => {
 
     const expectedRows: GridRow[] = [
       {
-        tokens: [
-          { type: 'bar', symbol: '|' },
-          { type: 'chord', chord: 'C' },
-          { type: 'bar', symbol: '|' },
-          { type: 'chord', chord: 'G' },
-          { type: 'bar', symbol: '|' },
-          { type: 'chord', chord: 'B' },
-          { type: 'bar', symbol: '|' },
-          { type: 'chord', chord: 'F' },
-          { type: 'bar', symbol: '|' },
+        measures: [
+          {
+            startBar: { symbol: '|' },
+            cells: [{ type: 'chord', chord: 'C' }],
+          },
+          {
+            startBar: { symbol: '|' },
+            cells: [{ type: 'chord', chord: 'G' }],
+          },
+          {
+            startBar: { symbol: '|' },
+            cells: [{ type: 'chord', chord: 'B' }],
+          },
+          {
+            startBar: { symbol: '|' },
+            cells: [{ type: 'chord', chord: 'F' }],
+            endBar: { symbol: '|' },
+          },
         ],
       },
     ];
 
     expect(grid.label).toBeUndefined();
+    expect(grid.shape).toEqual({
+      cells: 16,
+      bars: 4,
+      beats: 4,
+      raw: '4x4',
+    });
     expect(grid.rows).toEqual(expectedRows);
   });
 
@@ -50,19 +64,17 @@ describe('Grid sections:', () => {
 `.trim());
 
     expect(grid.rows).toHaveLength(4);
-    expect(grid.rows[0].tokens.slice(0, 6)).toEqual([
-      { type: 'bar', symbol: '||' },
-      { type: 'chord', chord: 'Am' },
-      { type: 'space', symbol: '.' },
-      { type: 'space', symbol: '.' },
-      { type: 'space', symbol: '.' },
-      { type: 'bar', symbol: '|' },
-    ]);
-    const lastRowTokens = grid.rows[3].tokens;
-    expect(lastRowTokens[lastRowTokens.length - 1]).toEqual({
-      type: 'bar',
-      symbol: '||',
+    expect(grid.rows[0].measures).toHaveLength(4);
+    expect(grid.rows[0].measures[0]).toEqual({
+      startBar: { symbol: '||' },
+      cells: [
+        { type: 'chord', chord: 'Am' },
+        { type: 'space', symbol: '.' },
+        { type: 'space', symbol: '.' },
+        { type: 'space', symbol: '.' },
+      ],
     });
+    expect(grid.rows[3].measures[3].endBar).toEqual({ symbol: '||' });
   });
 
   it('parses abbreviated directives', () => {
@@ -74,54 +86,210 @@ describe('Grid sections:', () => {
 
     expect(grid.rows).toEqual([
       {
-        tokens: [
-          { type: 'bar', symbol: '|' },
-          { type: 'chord', chord: 'C' },
-          { type: 'bar', symbol: '|' },
+        measures: [
+          {
+            startBar: { symbol: '|' },
+            cells: [{ type: 'chord', chord: 'C' }],
+            endBar: { symbol: '|' },
+          },
         ],
       },
     ]);
   });
 
-  it('parses colon labels and ignores shape-like colon values', () => {
-    const [labeled, shaped] = parseSections(`
-{start_of_grid: Intro}
-| C |
+  it('parses attribute syntax for shape and label', () => {
+    const [doubleQuoted, singleQuoted] = parseSections(`
+{start_of_grid shape="1+4x4+2" label="Intro"}
+| C . . . |
 {end_of_grid}
-{start_of_grid: 4x4}
-| G |
+{sog label='Outro' shape='1+16+1'}
+| G . . . |
 {end_of_grid}
 `);
 
-    expect(labeled.type).toBe('grid');
-    expect(labeled.type === 'grid' ? labeled.label : undefined).toBe('Intro');
-    expect(shaped.type).toBe('grid');
-    expect(shaped.type === 'grid' ? shaped.label : undefined).toBeUndefined();
+    expect(doubleQuoted.type).toBe('grid');
+    if (doubleQuoted.type === 'grid') {
+      expect(doubleQuoted.label).toBe('Intro');
+      expect(doubleQuoted.shape).toEqual({
+        cells: 16,
+        bars: 4,
+        beats: 4,
+        leftMargin: 1,
+        rightMargin: 2,
+        raw: '1+4x4+2',
+      });
+    }
+
+    expect(singleQuoted.type).toBe('grid');
+    if (singleQuoted.type === 'grid') {
+      expect(singleQuoted.label).toBe('Outro');
+      expect(singleQuoted.shape).toEqual({
+        cells: 16,
+        leftMargin: 1,
+        rightMargin: 1,
+        raw: '1+16+1',
+      });
+    }
   });
 
-  it('parses reference-style symbols and multiple chords', () => {
+  it('parses colon labels, shape-only values, and combined legacy shape + label', () => {
+    const [labeled, shaped, combined] = parseSections(`
+{start_of_grid: Intro}
+| C |
+{end_of_grid}
+{start_of_grid: 4x4+1}
+| G |
+{end_of_grid}
+{start_of_grid: 1+4x4 Verse Grid}
+| Am |
+{end_of_grid}
+`);
+
+    expect(labeled.type === 'grid' ? labeled.label : undefined).toBe('Intro');
+    expect(labeled.type === 'grid' ? labeled.shape : undefined).toBeUndefined();
+
+    expect(shaped.type === 'grid' ? shaped.label : undefined).toBeUndefined();
+    expect(shaped.type === 'grid' ? shaped.shape : undefined).toEqual({
+      cells: 16,
+      bars: 4,
+      beats: 4,
+      rightMargin: 1,
+      raw: '4x4+1',
+    });
+
+    expect(combined.type === 'grid' ? combined.label : undefined).toBe(
+      'Verse Grid'
+    );
+    expect(combined.type === 'grid' ? combined.shape : undefined).toEqual({
+      cells: 16,
+      bars: 4,
+      beats: 4,
+      leftMargin: 1,
+      raw: '1+4x4',
+    });
+  });
+
+  it('parses left and right margins, barless text rows, and comments', () => {
     const grid = getGrid(`
-{start_of_grid}
-|: C~G . / | % . | %% . |1 D~C :|2> |.
+{start_of_grid shape="1+4x4+1"}
+# source comment ignored
+Intro   |: Am . . . | C . . . :| Play 2x
+{comment: Bridge transition}
+Slowly fade out
+Coda    |  Am . . . ||.
 {end_of_grid}
 `.trim());
 
-    expect(grid.rows[0].tokens).toEqual([
-      { type: 'bar', symbol: '|:' },
-      { type: 'chords', chords: ['C', 'G'] },
-      { type: 'space', symbol: '.' },
-      { type: 'slash', symbol: '/' },
-      { type: 'bar', symbol: '|' },
-      { type: 'repeat1', symbol: '%' },
-      { type: 'space', symbol: '.' },
-      { type: 'bar', symbol: '|' },
-      { type: 'repeat2', symbol: '%%' },
-      { type: 'space', symbol: '.' },
-      { type: 'bar', symbol: '|', volta: '1' },
-      { type: 'chords', chords: ['D', 'C'] },
-      { type: 'bar', symbol: ':|', volta: '2', align: true },
-      { type: 'bar', symbol: '|.' },
+    expect(grid.rows).toEqual([
+      {
+        leftMargin: 'Intro',
+        rightMargin: 'Play 2x',
+        measures: [
+          {
+            startBar: { symbol: '|:' },
+            cells: [
+              { type: 'chord', chord: 'Am' },
+              { type: 'space', symbol: '.' },
+              { type: 'space', symbol: '.' },
+              { type: 'space', symbol: '.' },
+            ],
+          },
+          {
+            startBar: { symbol: '|' },
+            cells: [
+              { type: 'chord', chord: 'C' },
+              { type: 'space', symbol: '.' },
+              { type: 'space', symbol: '.' },
+              { type: 'space', symbol: '.' },
+            ],
+            endBar: { symbol: ':|' },
+          },
+        ],
+      },
+      {
+        measures: [],
+        comment: 'Bridge transition',
+      },
+      {
+        measures: [],
+        leftMargin: 'Slowly fade out',
+      },
+      {
+        leftMargin: 'Coda',
+        measures: [
+          {
+            startBar: { symbol: '|' },
+            cells: [
+              { type: 'chord', chord: 'Am' },
+              { type: 'space', symbol: '.' },
+              { type: 'space', symbol: '.' },
+              { type: 'space', symbol: '.' },
+            ],
+            endBar: { symbol: '||.' },
+          },
+        ],
+      },
     ]);
+  });
+
+  it('parses reference-style barlines, voltas, repeats, subdivisions, and annotations', () => {
+    const grid = getGrid(`
+{start_of_grid}
+|: C~G . / | % *Fine | %% C~. |1 D~C :|2> |.
+{ Am . . . }
+{end_of_grid}
+`.trim());
+
+    expect(grid.rows[0]).toEqual({
+      measures: [
+        {
+          startBar: { symbol: '|:' },
+          cells: [
+            { type: 'chords', chords: ['C', 'G'] },
+            { type: 'space', symbol: '.' },
+            { type: 'slash', symbol: '/' },
+          ],
+        },
+        {
+          startBar: { symbol: '|' },
+          cells: [
+            { type: 'repeat1', symbol: '%' },
+            { type: 'annotation', text: 'Fine' },
+          ],
+        },
+        {
+          startBar: { symbol: '|' },
+          cells: [
+            { type: 'repeat2', symbol: '%%' },
+            { type: 'chords', chords: ['C', '.'] },
+          ],
+        },
+        {
+          startBar: { symbol: '|', volta: '1' },
+          cells: [{ type: 'chords', chords: ['D', 'C'] }],
+        },
+        {
+          startBar: { symbol: ':|', volta: '2', align: true },
+          cells: [],
+          endBar: { symbol: '|.' },
+        },
+      ],
+    });
+
+    expect(grid.rows[1]).toEqual({
+      measures: [
+        {
+          startBar: { symbol: '{' },
+          cells: [
+            { type: 'chord', chord: 'Am' },
+            { type: 'space', symbol: '.' },
+            { type: 'space', symbol: '.' },
+            { type: 'space', symbol: '.' },
+          ],
+          endBar: { symbol: '}' },
+        },
+      ],
+    });
   });
 
   it('keeps line sections and grid sections on their own shapes', () => {

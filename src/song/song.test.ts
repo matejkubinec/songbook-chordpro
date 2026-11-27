@@ -21,10 +21,13 @@ describe('Song:', () => {
     expect(song).toStrictEqual(expected);
   });
 
-  it('lists clean chords from grid sections', () => {
+  it('lists clean chords from grid sections excluding margins, comments, and annotations', () => {
     const song = parseSong(`
-{start_of_grid}
-| C . / | % . | D~G . ||
+{start_of_grid shape="1+4x4+1" label="Intro"}
+# ignored comment
+Intro | C . / | % *Fine | D~G C~. || Play 2x
+{comment: Break}
+Fade out
 {end_of_grid}
 `.trim());
 

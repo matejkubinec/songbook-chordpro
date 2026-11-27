@@ -1,9 +1,9 @@
 import { FC } from 'react';
-import { Song } from '../../../src';
+import type { Song as SongType } from '../../../src';
 import Section from './Section';
 
 type Props = {
-  song: Song;
+  song: SongType;
 };
 
 const Song: FC<Props> = ({ song }) => {

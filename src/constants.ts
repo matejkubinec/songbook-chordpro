@@ -27,4 +27,7 @@ export enum ENVIRONMENT_DIRECTIVES {
 
   GridStart = 'start_of_grid|sog',
   GridEnd = 'end_of_grid|eog',
+
+  TabStart = 'start_of_tab|sot',
+  TabEnd = 'end_of_tab|eot',
 }

@@ -78,6 +78,11 @@ export type GridSection = {
   rows: GridRow[];
 };
 
+export type TabSection = {
+  title?: string;
+  lines: string[];
+};
+
 export type ChorusSection = {
   title?: string;
   lines: Line[];
@@ -109,7 +114,8 @@ export type Section =
   | ({ type: 'bridge' } & BridgeSection)
   | ({ type: 'misc' } & MiscSection)
   | ({ type: 'unknown' } & UnknownSection)
-  | ({ type: 'grid' } & GridSection);
+  | ({ type: 'grid' } & GridSection)
+  | ({ type: 'tab' } & TabSection);
 
 export type Song = {
   meta: Metadata;

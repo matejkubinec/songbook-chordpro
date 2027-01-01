@@ -10,6 +10,10 @@ const getUsedChords = (sections: Section[]): string[] => {
       );
     }
 
+    if (section.type === 'tab') {
+      return [];
+    }
+
     return section.lines.flatMap((line) =>
       line.blocks.map((block) => block.chord)
     );

@@ -83,6 +83,31 @@ if (grid.type === 'grid') {
 }
 ```
 
+### Tab sections
+
+ChordPro tab environments (`{start_of_tab}` / `{sot}` … `{end_of_tab}` / `{eot}`) are parsed as verbatim `tab` sections with an optional `title` and raw `lines` (excluding tab contents from `song.chords`):
+
+```ts
+import parseSong from 'songbook-chordpro';
+
+const song = parseSong(`
+{start_of_tab: Main riff}
+e|---0---2---3---|
+B|---1---3---0---|
+{end_of_tab}
+`.trim());
+
+const tab = song.sections[0];
+
+if (tab.type === 'tab') {
+  console.log(tab.title);
+  // 'Main riff'
+
+  console.log(tab.lines);
+  // ['e|---0---2---3---|', 'B|---1---3---0---|']
+}
+```
+
 ## License
 
 [MIT](./license.txt)

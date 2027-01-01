@@ -7,7 +7,7 @@ type LineSection = Extract<Section, { lines: Line[] }>;
 
 const parseLineSections = (content: string): LineSection[] =>
   parseSections(content).map((section) => {
-    if (!('lines' in section)) {
+    if (section.type === 'grid' || section.type === 'tab') {
       throw new Error('Expected line section');
     }
 
@@ -132,7 +132,7 @@ describe('Sections:', () => {
   });
 
   it('parses different section types', () => {
-    type LineSectionType = Exclude<Section['type'], 'grid'>;
+    type LineSectionType = Exclude<Section['type'], 'grid' | 'tab'>;
     const blocks: Record<LineSectionType, Block[]> = {
       verse: [
         {
